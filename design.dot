@@ -1,0 +1,59 @@
+digraph MovieBookingSystem {
+    rankdir=TB;
+    fontname="Helvetica";
+    node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#E8F4FD", color="#2196F3"];
+    edge [fontname="Helvetica", fontsize=9, color="#666666"];
+
+    label="Movie Ticket Booking System - Class Diagram";
+    labelloc=t;
+    fontsize=16;
+
+    // Enums
+    node [fillcolor="#FFF3E0", color="#FF9800"];
+    SeatType [label="{{\<\<enum\>\>\nSeatType|REGULAR\lPREMIUM\lVIP\l}}"];
+    BookingStatus [label="{{\<\<enum\>\>\nBookingStatus|CONFIRMED\lCANCELLED\lPENDING\l}}"];
+    ShowStatus [label="{{\<\<enum\>\>\nShowStatus|AVAILABLE\lHOUSEFULL\lCANCELLED\l}}"];
+
+    // Models
+    node [fillcolor="#E8F5E9", color="#4CAF50"];
+    Movie [label="{Movie|- id: String\l- title: String\l- durationMinutes: int\l- language: String\l|+ getId(): String\l+ getTitle(): String\l+ getDurationMinutes(): int\l+ getLanguage(): String\l}"];
+
+    Seat [label="{Seat|- id: String\l- row: int\l- number: int\l- type: SeatType\l- price: double\l|+ getId(): String\l+ getRow(): int\l+ getNumber(): int\l+ getType(): SeatType\l+ getPrice(): double\l}"];
+
+    Theater [label="{Theater|- id: String\l- name: String\l- seats: List\<Seat\>\l|+ addSeat(Seat): void\l+ getSeats(): List\<Seat\>\l+ getCapacity(): int\l}"];
+
+    Show [label="{Show|- id: String\l- movie: Movie\l- theater: Theater\l- startTime: LocalDateTime\l- bookedSeatIds: Set\<String\>\l- status: ShowStatus\l|+ isSeatAvailable(String): boolean\l+ bookSeat(String): boolean\l+ releaseSeat(String): void\l}"];
+
+    Booking [label="{Booking|- id: String\l- show: Show\l- seats: List\<Seat\>\l- totalAmount: double\l- status: BookingStatus\l|+ getTotalAmount(): double\l+ getStatus(): BookingStatus\l+ setStatus(BookingStatus): void\l}"];
+
+    // Services
+    node [fillcolor="#F3E5F5", color="#9C27B0"];
+    MovieService [label="{MovieService|- movies: Map\<String, Movie\>\l|+ addMovie(Movie): void\l+ getMovie(String): Movie\l+ getAllMovies(): List\<Movie\>\l}"];
+
+    TheaterService [label="{TheaterService|- theaters: Map\<String, Theater\>\l|+ addTheater(Theater): void\l+ getTheater(String): Theater\l+ getAllTheaters(): List\<Theater\>\l}"];
+
+    ShowService [label="{ShowService|- shows: Map\<String, Show\>\l|+ addShow(Show): void\l+ getShow(String): Show\l+ getShowsForMovie(Movie): List\<Show\>\l}"];
+
+    BookingService [label="{BookingService|- bookings: Map\<String, Booking\>\l|+ createBooking(Show, List\<Seat\>): Booking\l+ cancelBooking(String): void\l+ getBooking(String): Booking\l}"];
+
+    // Relationships
+    edge [style=bold, arrowhead=diamond];
+    Theater -> Seat [label="  1..*  ", headlabel="", taillabel=""];
+
+    edge [style=bold, arrowhead=open];
+    Show -> Movie [label="  has  "];
+    Show -> Theater [label="  in  "];
+    Booking -> Show [label="  for  "];
+    Booking -> Seat [label="  books 1..*  "];
+
+    edge [style=dashed, arrowhead=open];
+    Seat -> SeatType [label="  uses  "];
+    Booking -> BookingStatus [label="  uses  "];
+    Show -> ShowStatus [label="  uses  "];
+
+    edge [style=dashed, arrowhead=open, color="#9C27B0"];
+    MovieService -> Movie [label="  manages  "];
+    TheaterService -> Theater [label="  manages  "];
+    ShowService -> Show [label="  manages  "];
+    BookingService -> Booking [label="  manages  "];
+}
